@@ -1,0 +1,5 @@
+# 操作系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

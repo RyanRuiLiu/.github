@@ -3,8 +3,7 @@ name: docker
 on:
   workflow_call:
     inputs:
-      # All inputs are optional. Defaults: repository name, repository root,
-      # and branch/semver/sha tags.
+      # 所有输入均可选；默认使用仓库名、仓库根目录与分支/语义化版本/提交 SHA 标签。
       image_name:
         required: false
         type: string
@@ -21,18 +20,22 @@ on:
         required: false
         type: string
         default: ''
-      # Cache export mode for type=gha (max or min).
+      # type=gha 的缓存导出模式（max 或 min）。
       cache_mode:
         required: false
         type: string
         default: 'max'
+      # 传给 docker/build-push-action 的构建参数，每行一个。
+      build-args:
+        required: false
+        type: string
+        default: ''
     secrets:
       ACR_USERNAME:
         required: true
       ACR_PASSWORD:
         required: true
-      # Registry and namespace are private. Keep them optional so pull request
-      # builds can run without registry credentials.
+      # 仓库地址与命名空间属于私有信息；保持可选，使拉取请求构建无需仓库凭据。
       ACR_REGISTRY:
         required: false
       ACR_NAMESPACE:
@@ -57,7 +60,7 @@ jobs:
           username: ${{ secrets.ACR_USERNAME }}
           password: ${{ secrets.ACR_PASSWORD }}
       - id: img
-        # Default to the repository name and branch/semver/sha tags.
+        # 默认使用仓库名与分支/语义化版本/提交 SHA 标签。
         env:
           TAGS_INPUT: ${{ inputs.tags }}
         run: |
@@ -81,7 +84,7 @@ jobs:
           images: |
             ${{ secrets.ACR_REGISTRY != '' && format('{0}/{1}/{2}', secrets.ACR_REGISTRY, secrets.ACR_NAMESPACE, steps.img.outputs.base) || format('local/{0}', steps.img.outputs.base) }}
           tags: ${{ steps.img.outputs.tags }}
-      # ACR Personal Edition rejects provenance manifests.
+      # ACR 个人版不接受 provenance 清单。
       - id: push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
         with:
@@ -91,5 +94,6 @@ jobs:
           provenance: false
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: ${{ inputs.build-args }}
           cache-from: type=gha
           cache-to: type=gha,mode=${{ inputs.cache_mode }}
