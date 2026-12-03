@@ -52,7 +52,7 @@ jobs:
         env:
           STATUS_HOOK: ${{ inputs.status-hook }}
         run: |
-          for i in $(seq 1 60); do
+          for _ in $(seq 1 60); do
             body=$(curl -s --max-time 5 "https://ryanliu.cn/hooks/${STATUS_HOOK}" || true)
             state=$(printf '%s' "$body" | jq -r '.state // empty' 2>/dev/null || true)
             sha=$(printf '%s' "$body" | jq -r '.sha // empty' 2>/dev/null || true)
@@ -75,7 +75,7 @@ jobs:
         env:
           VERIFY_URL: ${{ inputs.verify-url }}
         run: |
-          for i in $(seq 1 18); do
+          for _ in $(seq 1 18); do
             code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$VERIFY_URL" || true)
             if [ "$code" = "200" ]; then
               exit 0
