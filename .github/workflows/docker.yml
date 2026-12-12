@@ -40,6 +40,11 @@ on:
         required: false
       ACR_NAMESPACE:
         required: false
+    outputs:
+      # 本次推送镜像的 digest；拉取请求构建不推送，输出为空。
+      digest:
+        description: Image digest of the pushed manifest.
+        value: ${{ jobs.build.outputs.digest }}
 
 permissions:
   contents: read
@@ -48,6 +53,8 @@ jobs:
   build:
     timeout-minutes: 15
     runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:

@@ -7,6 +7,10 @@ on:
         description: Deployment hook name under /hooks/.
         required: true
         type: string
+      digest:
+        description: Image digest passed to the deployment hook.
+        required: true
+        type: string
       status-hook:
         description: Optional status hook polled until the trigger SHA succeeds.
         required: false
@@ -38,8 +42,9 @@ jobs:
           DEPLOY_WEBHOOK_SECRET: ${{ secrets.DEPLOY_WEBHOOK_SECRET }}
           HOOK: ${{ inputs.hook }}
           TIMEOUT_SECONDS: ${{ inputs.timeout-seconds }}
+          DIGEST: ${{ inputs.digest }}
         run: |
-          body="{\"ref\":\"${GITHUB_REF}\",\"sha\":\"${GITHUB_SHA}\"}"
+          body="{\"ref\":\"${GITHUB_REF}\",\"sha\":\"${GITHUB_SHA}\",\"digest\":\"${DIGEST}\"}"
           signature=$(printf '%s' "$body" | openssl dgst -sha256 -hmac "$DEPLOY_WEBHOOK_SECRET" | awk '{print $NF}')
           curl -fsS --max-time "$TIMEOUT_SECONDS" --retry 5 --retry-all-errors -X POST \
             -H "Content-Type: application/json" \
