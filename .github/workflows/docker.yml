@@ -51,7 +51,7 @@ permissions:
 
 jobs:
   build:
-    timeout-minutes: 15
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     outputs:
       digest: ${{ steps.push.outputs.digest }}

@@ -11,3 +11,4 @@ jobs:
       contents: write
       pull-requests: write
     uses: ./.github/workflows/dependabot-auto-merge.yml
+    timeout-minutes: 10
