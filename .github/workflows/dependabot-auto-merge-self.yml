@@ -1,4 +1,4 @@
-name: dependabot-auto-merge
+name: dependabot-auto-merge-self
 
 on:
   pull_request:
