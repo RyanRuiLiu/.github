@@ -2,9 +2,6 @@ name: dependabot-auto-merge
 
 on:
   workflow_call:
-    secrets:
-      GH_TOKEN:
-        required: true
 
 permissions:
   contents: write
@@ -12,15 +9,35 @@ permissions:
 
 jobs:
   automerge:
-    if: github.actor == 'dependabot[bot]'
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
       group: dependabot-auto-merge-${{ github.event.pull_request.number }}
       cancel-in-progress: true
     steps:
-      - name: Enable auto-merge
+      - name: Resolve dependency updates
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98  # v3.1.0
+        with:
+          github-token: ${{ github.token }}
+      - name: Determine auto-merge eligibility
+        id: eligible
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          UPDATED: ${{ steps.metadata.outputs.updated-dependencies-json }}
+        run: |
+          eligible=$(jq -r '
+            if type == "array" and length > 0 then
+              map(
+                (.updateType == "version-update:semver-patch" or .updateType == "version-update:semver-minor")
+                and ((.newVersion // "") | ascii_downcase | test("-(alpha|beta|rc|preview|canary|dev|nightly|next|snapshot)|[0-9](a|b|rc)[0-9]") | not)
+              ) | all
+            else false end
+          ' <<<"$UPDATED")
+          echo "eligible=$eligible" >> "$GITHUB_OUTPUT"
+      - name: Enable auto-merge
+        if: steps.eligible.outputs.eligible == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: gh pr merge --auto --squash "$PR_URL"

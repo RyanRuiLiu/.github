@@ -11,5 +11,3 @@ jobs:
       contents: write
       pull-requests: write
     uses: ./.github/workflows/dependabot-auto-merge.yml
-    secrets:
-      GH_TOKEN: ${{ secrets.GH_TOKEN }}
