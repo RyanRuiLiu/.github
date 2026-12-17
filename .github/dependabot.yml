@@ -1,7 +1,8 @@
 # Dependabot 依赖更新。官方文档：
 # https://docs.github.com/en/code-security/dependabot/dependabot-options-reference
 # patch/minor 分组后由 dependabot-auto-merge.yml 在 required checks 全绿后自动合并；
-# major 与预发布版本留人工审阅。
+# major 与预发布版本留人工审阅。ignore 只保留兼容性约束。Dockerfile、工作流与脚本
+# 内固定的工具版本不在 Dependabot 范围，需人工升级。
 version: 2
 updates:
   - package-ecosystem: "github-actions"
