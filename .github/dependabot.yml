@@ -1,8 +1,17 @@
+# Dependabot 依赖更新。官方文档：
+# https://docs.github.com/en/code-security/dependabot/dependabot-options-reference
+# patch/minor 分组后由 dependabot-auto-merge.yml 在 required checks 全绿后自动合并；
+# major 与预发布版本留人工审阅。
 version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 10
     commit-message:
       prefix: "build(deps)"
+    groups:
+      actions-patch-minor:
+        patterns: ["*"]
+        update-types: ["patch", "minor"]
