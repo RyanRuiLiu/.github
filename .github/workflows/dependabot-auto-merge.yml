@@ -21,16 +21,31 @@ jobs:
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
         with:
           github-token: ${{ github.token }}
+      # docker 基镜像有两类更新：tag 变化（fetch-metadata 按版本差归类）与 tag 不变、
+      # 仅 digest 刷新的 digest-only 更新（updateType 为空，prevVersion 与 newVersion 相同）。
+      # 前者仅 patch/minor 放行，后者整类放行；主版本、预发布与其余无法归类的更新仍排除。
+      # 依据见 README「依赖更新与发布策略」。
       - name: Determine auto-merge eligibility
         id: eligible
         env:
           UPDATED: ${{ steps.metadata.outputs.updated-dependencies-json }}
         run: |
           eligible=$(jq -r '
+            def prerelease:
+              (.newVersion // "") | ascii_downcase
+              | test("-(alpha|beta|rc|preview|canary|dev|nightly|next|snapshot)|[0-9](a|b|rc)[0-9]");
+            def digest_only:
+              .packageEcosystem == "docker"
+              and ((.updateType // "") == "")
+              and ((.prevVersion // "") != "")
+              and .prevVersion == .newVersion;
             if type == "array" and length > 0 then
               map(
-                (.updateType == "version-update:semver-patch" or .updateType == "version-update:semver-minor")
-                and ((.newVersion // "") | ascii_downcase | test("-(alpha|beta|rc|preview|canary|dev|nightly|next|snapshot)|[0-9](a|b|rc)[0-9]") | not)
+                (
+                  (.updateType == "version-update:semver-patch" or .updateType == "version-update:semver-minor")
+                  or digest_only
+                )
+                and (prerelease | not)
               ) | all
             else false end
           ' <<<"$UPDATED")
