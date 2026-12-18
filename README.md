@@ -49,7 +49,7 @@ secrets（GitHub 官方文档）。要让自动合并写入 PR，仓库需按该
 
 ## 依据
 
-- Docker 官方文档：[Docker Scout GitHub 集成——基镜像 digest 重钉](https://docs.docker.com/scout/integrations/source-code-management/github/)
+- Docker 官方文档：[Docker Scout GitHub 集成——基础镜像 digest 固定](https://docs.docker.com/scout/integrations/source-code-management/github/)
 - dependabot-core：[Docker update checker](https://github.com/dependabot/dependabot-core/blob/main/docker/lib/dependabot/docker/update_checker.rb)、
   [Docker file parser](https://github.com/dependabot/dependabot-core/blob/main/docker/lib/dependabot/docker/file_parser.rb)
 - GitHub 官方文档：[Automating Dependabot with GitHub Actions](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/automating-dependabot-with-github-actions)、
